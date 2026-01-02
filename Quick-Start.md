@@ -103,9 +103,9 @@ Ensure your repository has a `Dockerfile` at the root (or configure a custom pat
 |-------------|-------------|
 | **ARM64 Support** | Base images must support `linux/arm64` architecture |
 | **Health Endpoint** | Your app must respond with HTTP 200 at the configured `healthPath` |
-| **Port 3000** | App must listen on port 3000 (see note below) |
+| **Port Configuration** | Configure your app's port in `k8s-ee.yaml` (default: 3000) |
 
-> :warning: **Port Limitation:** The platform currently only supports **port 3000**. Apps using other ports (8080, 8000, etc.) will get 502 Bad Gateway errors. See [[Network-Issues#502-bad-gateway---port-mismatch]] for workarounds if you cannot use port 3000.
+> :bulb: **Port Configuration:** The platform supports any port (1-65535). Configure `app.port` in your `k8s-ee.yaml` to match your application's listening port (default: 3000). Common ports: Node.js (3000), .NET/Go/Java (8080), Python (8000).
 
 ### Example Dockerfile
 

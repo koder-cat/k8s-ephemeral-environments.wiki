@@ -14,57 +14,38 @@ This page covers issues related to NetworkPolicies, ingress, health checks, and 
 
 ### Root Cause
 
-The `allow-ingress-controller` NetworkPolicy **hardcodes port 3000** (Node.js default). Apps running on different ports are blocked by the NetworkPolicy.
+The `allow-ingress-controller` NetworkPolicy uses the configured port from `k8s-ee.yaml`. If your app listens on a different port than configured, traffic is blocked.
 
-### Affected Stacks
+### Common Port Configurations
 
-| Stack | Default Port | Status |
-|-------|--------------|--------|
-| Node.js/NestJS | 3000 | ✅ Works |
-| .NET/ASP.NET Core | 8080 | ⚠️ Requires workaround |
-| Go | 8080 | ⚠️ Requires workaround |
-| Java/Spring Boot | 8080 | ⚠️ Requires workaround |
-| Python/FastAPI | 8000 | ⚠️ Requires workaround |
+| Stack | Default Port | k8s-ee.yaml Configuration |
+|-------|--------------|---------------------------|
+| Node.js/NestJS | 3000 | Default, no config needed |
+| .NET/ASP.NET Core | 8080 | `app.port: 8080` |
+| Go | 8080 | `app.port: 8080` |
+| Java/Spring Boot | 8080 | `app.port: 8080` |
+| Python/FastAPI | 8000 | `app.port: 8000` |
 
 ### Diagnosis
 
 ```bash
-# Check network policy port (will show 3000)
+# Check network policy port
 kubectl get networkpolicy allow-ingress-controller -n {namespace} -o yaml | grep -A5 ports
 
-# Test internal connectivity (should work)
-kubectl run wget-test --rm -i --restart=Never --image=busybox -n {namespace} \
-  --overrides='{"spec":{"containers":[{"name":"wget-test","image":"busybox","command":["wget","-qO-","http://{app-service}:80/api/health"],"resources":{"limits":{"cpu":"50m","memory":"64Mi"},"requests":{"cpu":"10m","memory":"32Mi"}}}]}}'
+# Compare with your app's actual listening port
+kubectl exec -n {namespace} {pod-name} -- netstat -tlnp
 ```
 
 ### Resolution
 
-**Option 1: Configure your app to use port 3000** (Recommended)
+Ensure your `k8s-ee.yaml` has the correct port configured:
 
-**.NET:**
-```csharp
-builder.WebHost.UseUrls("http://+:3000");
-// Or in Dockerfile: ENV ASPNETCORE_URLS=http://+:3000
+```yaml
+app:
+  port: 8080  # Match your application's listening port
 ```
 
-**Go:**
-```go
-http.ListenAndServe(":3000", router)
-```
-
-**Python:**
-```python
-uvicorn.run(app, host="0.0.0.0", port=3000)
-```
-
-**Option 2: Patch the NetworkPolicy** (Admin required)
-
-```bash
-kubectl patch networkpolicy allow-ingress-controller -n {namespace} \
-  --type='json' -p='[{"op": "replace", "path": "/spec/ingress/0/ports/0/port", "value": 8080}]'
-```
-
-> :memo: **Platform Fix Required:** The `create-namespace` action should read `app.port` from `k8s-ee.yaml` and use it in the NetworkPolicy instead of hardcoding 3000.
+Then redeploy (push to PR or re-run workflow) to update the NetworkPolicy.
 
 ---
 
@@ -95,7 +76,7 @@ kubectl run debug --rm -it --image=busybox -n k8s-ee-pr-{number} -- \
 | Cause | Symptoms | Solution |
 |-------|----------|----------|
 | Missing ingress rule | External access blocked | Check Traefik namespace selector |
-| Wrong port in policy | Some ports blocked | Verify port 3000 allowed |
+| Wrong port in policy | Some ports blocked | Verify `app.port` in k8s-ee.yaml matches app |
 | Egress blocked | DNS or DB connections fail | Check egress policy for DNS |
 | Missing pod selector | Wrong pods affected | Verify label selectors |
 
