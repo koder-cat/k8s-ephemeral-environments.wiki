@@ -15,6 +15,7 @@
 * [[Database Seeding]]
 * [[Service Development]]
 * [[Security and Access Control]]
+* [[Alternative CI Integration]]
 
 ---
 

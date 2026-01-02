@@ -26,6 +26,12 @@ Welcome to the k8s-ephemeral-environments User Guides! These guides cover essent
 |-------|-------------|
 | [[Security and Access Control]] | Security architecture, network isolation, and organization allowlist |
 
+### :arrows_counterclockwise: CI/CD Guides
+
+| Guide | Description |
+|-------|-------------|
+| [[Alternative CI Integration]] | Integrate repos using Jenkins, GitLab CI, or other CI systems |
+
 ---
 
 ## :rocket: Quick Links
