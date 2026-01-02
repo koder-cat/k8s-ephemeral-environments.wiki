@@ -12,7 +12,7 @@ Create a `k8s-ee.yaml` file in your repository root:
 
 ```yaml
 # k8s-ee.yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/genesluna/k8s-ephemeral-environments/main/.github/actions/validate-config/schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/koder-cat/k8s-ephemeral-environments/main/.github/actions/validate-config/schema.json
 
 projectId: myapp
 
@@ -63,7 +63,7 @@ permissions:
 
 jobs:
   pr-environment:
-    uses: genesluna/k8s-ephemeral-environments/.github/workflows/pr-environment-reusable.yml@main
+    uses: koder-cat/k8s-ephemeral-environments/.github/workflows/pr-environment-reusable.yml@main
     with:
       pr-number: ${{ github.event.pull_request.number }}
       pr-action: ${{ github.event.action }}
@@ -155,7 +155,7 @@ Your PR environment is now available:
 | Full configuration options | [[Configuration-Reference]] |
 | Add more databases | [[Configuration-Reference#databases]] |
 | Enable metrics scraping | [[Configuration-Reference#metrics]] |
-| Troubleshooting | [Troubleshooting Guide](https://github.com/genesluna/k8s-ephemeral-environments/blob/main/docs/guides/troubleshooting.md) |
+| Troubleshooting | [Troubleshooting Guide](https://github.com/koder-cat/k8s-ephemeral-environments/blob/main/docs/guides/troubleshooting.md) |
 
 ---
 

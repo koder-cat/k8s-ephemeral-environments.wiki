@@ -48,3 +48,4 @@
 **Development**
 * [[Developer Onboarding]]
 * [[Contributing]]
+* [[Licensing]]

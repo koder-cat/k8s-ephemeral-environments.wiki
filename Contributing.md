@@ -2,6 +2,30 @@
 
 Thank you for your interest in contributing to k8s-ephemeral-environments! This guide will help you make high-quality contributions.
 
+## Contributor License Agreement (CLA)
+
+Before we can accept your contributions, you must sign our Contributor License Agreement (CLA). This is a one-time process.
+
+### Why We Require a CLA
+
+K8s Ephemeral Environments uses a dual licensing model (AGPL-3.0 + Commercial). The CLA ensures we can continue offering both licensing options while you retain full rights to your contributions.
+
+### How to Sign
+
+When you open your first Pull Request, the CLA Assistant bot will guide you through the process. Simply comment on your PR with:
+
+```
+I have read the CLA Document and I hereby sign the CLA
+```
+
+### Corporate Contributors
+
+If you're contributing on behalf of your employer, your company may need to sign a Corporate CLA. See [CLA-CORPORATE.md](https://github.com/koder-cat/k8s-ephemeral-environments/blob/main/CLA-CORPORATE.md) for details.
+
+**Learn More:** [CLA](https://github.com/koder-cat/k8s-ephemeral-environments/blob/main/CLA.md) | [[Licensing]]
+
+---
+
 ## Getting Started
 
 ### Prerequisites
@@ -323,7 +347,7 @@ Use the preview environment to:
 
 ## Questions?
 
-- Check existing [GitHub Issues](https://github.com/genesluna/k8s-ephemeral-environments/issues)
+- Check existing [GitHub Issues](https://github.com/koder-cat/k8s-ephemeral-environments/issues)
 - Read the [[Developer-Onboarding]] guide
 - Review the [[User-Guides]] section
 

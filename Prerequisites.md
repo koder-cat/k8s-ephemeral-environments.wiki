@@ -8,7 +8,7 @@ Before onboarding your first repository, your GitHub organization must meet the 
 
 | Requirement | Configured By | Status Check |
 |-------------|---------------|--------------|
-| Organization Allowlist | Platform Admin | [View allowlist](https://github.com/genesluna/k8s-ephemeral-environments/blob/main/.github/config/allowed-orgs.json) |
+| Organization Allowlist | Platform Admin | [View allowlist](https://github.com/koder-cat/k8s-ephemeral-environments/blob/main/.github/config/allowed-orgs.json) |
 | GitHub App Installation | Org Admin | Check org settings |
 | Package Visibility | Org Admin | Check org packages settings |
 | Runner Group (public repos) | Org Admin | Check org Actions settings |
@@ -22,8 +22,8 @@ Your GitHub organization must be added to the platform's access control list bef
 
 | Item | Details |
 |------|---------|
-| **Current allowlist** | [allowed-orgs.json](https://github.com/genesluna/k8s-ephemeral-environments/blob/main/.github/config/allowed-orgs.json) |
-| **Request access** | [Open an issue](https://github.com/genesluna/k8s-ephemeral-environments/issues) |
+| **Current allowlist** | [allowed-orgs.json](https://github.com/koder-cat/k8s-ephemeral-environments/blob/main/.github/config/allowed-orgs.json) |
+| **Request access** | [Open an issue](https://github.com/koder-cat/k8s-ephemeral-environments/issues) |
 
 ### How to Request Access
 
@@ -145,7 +145,7 @@ The `secrets: inherit` in your workflow file passes the automatic `GITHUB_TOKEN`
 
 Before proceeding to [[Quick-Start]], verify:
 
-- [ ] Your organization appears in the [allowlist](https://github.com/genesluna/k8s-ephemeral-environments/blob/main/.github/config/allowed-orgs.json)
+- [ ] Your organization appears in the [allowlist](https://github.com/koder-cat/k8s-ephemeral-environments/blob/main/.github/config/allowed-orgs.json)
 - [ ] The `k8s-ee-arc-runner` GitHub App is installed on your organization
 - [ ] "Allow members to change container package visibility to public" is enabled
 - [ ] (If using public repos) "Allow public repositories" is enabled in runner group settings
@@ -157,7 +157,7 @@ Before proceeding to [[Quick-Start]], verify:
 
 ### "Organization not allowed" error
 
-Your organization hasn't been added to the allowlist yet. [Open an issue](https://github.com/genesluna/k8s-ephemeral-environments/issues) to request access.
+Your organization hasn't been added to the allowlist yet. [Open an issue](https://github.com/koder-cat/k8s-ephemeral-environments/issues) to request access.
 
 ### "No runners available" error
 

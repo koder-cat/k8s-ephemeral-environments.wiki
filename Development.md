@@ -53,7 +53,7 @@ Guidelines for making contributions:
 
 ```bash
 # Clone the repository
-git clone https://github.com/genesluna/k8s-ephemeral-environments.git
+git clone https://github.com/koder-cat/k8s-ephemeral-environments.git
 cd k8s-ephemeral-environments
 
 # Install demo app dependencies
@@ -164,7 +164,7 @@ pnpm test:watch     # Watch mode
 
 ## Need Help?
 
-- Check existing [GitHub Issues](https://github.com/genesluna/k8s-ephemeral-environments/issues)
+- Check existing [GitHub Issues](https://github.com/koder-cat/k8s-ephemeral-environments/issues)
 - Review the [[User-Guides]] section for operational guides
 - Consult the [[Architecture]] section for system design
 

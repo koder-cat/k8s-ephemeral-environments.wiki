@@ -58,8 +58,8 @@ but the organization is not in the allowed list.
 
 **Resolution:**
 
-1. Check if your organization is in the [allowed list](https://github.com/genesluna/k8s-ephemeral-environments/blob/main/.github/config/allowed-orgs.json)
-2. If not, [open an issue](https://github.com/genesluna/k8s-ephemeral-environments/issues) to request access
+1. Check if your organization is in the [allowed list](https://github.com/koder-cat/k8s-ephemeral-environments/blob/main/.github/config/allowed-orgs.json)
+2. If not, [open an issue](https://github.com/koder-cat/k8s-ephemeral-environments/issues) to request access
 3. Once approved, a maintainer will add your organization
 4. Changes take effect immediately for new workflow runs
 
@@ -143,8 +143,8 @@ Visual flowchart with step-by-step diagnosis commands. Start here if you're not 
 
 If you can't resolve the issue:
 
-1. Check the [GitHub Actions logs](https://github.com/genesluna/k8s-ephemeral-environments/actions) for detailed error messages
-2. Search existing [GitHub issues](https://github.com/genesluna/k8s-ephemeral-environments/issues)
+1. Check the [GitHub Actions logs](https://github.com/koder-cat/k8s-ephemeral-environments/actions) for detailed error messages
+2. Search existing [GitHub issues](https://github.com/koder-cat/k8s-ephemeral-environments/issues)
 3. Open a new issue with:
    - PR number and namespace name
    - Error messages (from logs and events)

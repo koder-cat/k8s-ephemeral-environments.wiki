@@ -53,7 +53,7 @@ permissions:
 
 jobs:
   pr-environment:
-    uses: genesluna/k8s-ephemeral-environments/.github/workflows/pr-environment-reusable.yml@main
+    uses: koder-cat/k8s-ephemeral-environments/.github/workflows/pr-environment-reusable.yml@main
     with:
       pr-number: ${{ github.event.pull_request.number }}
       pr-action: ${{ github.event.action }}
@@ -148,8 +148,16 @@ Environment automatically destroyed
 
 ---
 
+## License
+
+This project is dual-licensed under [AGPL-3.0](https://github.com/koder-cat/k8s-ephemeral-environments/blob/main/LICENSE) (free, open source) and a [Commercial License](https://github.com/koder-cat/k8s-ephemeral-environments/blob/main/LICENSE-COMMERCIAL.md) for organizations that need proprietary terms.
+
+See [[Licensing]] for details.
+
+---
+
 <div align="center">
 
-**[Report an Issue](https://github.com/genesluna/k8s-ephemeral-environments/issues)** | **[View Source](https://github.com/genesluna/k8s-ephemeral-environments)**
+**[Report an Issue](https://github.com/koder-cat/k8s-ephemeral-environments/issues)** | **[View Source](https://github.com/koder-cat/k8s-ephemeral-environments)**
 
 </div>

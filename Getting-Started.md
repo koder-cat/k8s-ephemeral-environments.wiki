@@ -71,7 +71,7 @@ Once your organization is configured, adding a new repository takes just 3 steps
 
 ## :question: Need Help?
 
-- **Issues:** [Open an issue](https://github.com/genesluna/k8s-ephemeral-environments/issues) for bugs or questions
+- **Issues:** [Open an issue](https://github.com/koder-cat/k8s-ephemeral-environments/issues) for bugs or questions
 - **Troubleshooting:** Check the [[Troubleshooting]] page
 
 ---

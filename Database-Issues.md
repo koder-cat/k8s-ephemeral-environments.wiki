@@ -141,7 +141,7 @@ kubectl logs -n k8s-ee-pr-{number} -l job-name --tail=100
 kubectl delete cluster -n k8s-ee-pr-{number} k8s-ee-pr-{number}-postgresql
 
 # Re-run Helm to recreate the cluster with bootstrap SQL
-helm upgrade app oci://ghcr.io/genesluna/k8s-ephemeral-environments/charts/k8s-ee-app \
+helm upgrade app oci://ghcr.io/koder-cat/k8s-ephemeral-environments/charts/k8s-ee-app \
   --namespace k8s-ee-pr-{number} --reuse-values
 
 # Option 2: Manually apply SQL to existing database (keeps data)
