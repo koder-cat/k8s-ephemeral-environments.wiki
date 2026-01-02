@@ -103,7 +103,9 @@ Ensure your repository has a `Dockerfile` at the root (or configure a custom pat
 |-------------|-------------|
 | **ARM64 Support** | Base images must support `linux/arm64` architecture |
 | **Health Endpoint** | Your app must respond with HTTP 200 at the configured `healthPath` |
-| **Port Exposure** | App should listen on the configured `app.port` |
+| **Port 3000** | App must listen on port 3000 (see note below) |
+
+> :warning: **Port Limitation:** The platform currently only supports **port 3000**. Apps using other ports (8080, 8000, etc.) will get 502 Bad Gateway errors. See [[Network-Issues#502-bad-gateway---port-mismatch]] for workarounds if you cannot use port 3000.
 
 ### Example Dockerfile
 

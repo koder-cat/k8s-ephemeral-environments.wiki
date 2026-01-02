@@ -4,6 +4,70 @@ This page covers issues related to NetworkPolicies, ingress, health checks, and 
 
 ---
 
+## :warning: 502 Bad Gateway - Port Mismatch
+
+### Symptoms
+- App pod is running and healthy
+- Health endpoint works internally (`kubectl exec ... curl localhost:8080`)
+- External access returns **502 Bad Gateway**
+- Traefik logs show no errors
+
+### Root Cause
+
+The `allow-ingress-controller` NetworkPolicy **hardcodes port 3000** (Node.js default). Apps running on different ports are blocked by the NetworkPolicy.
+
+### Affected Stacks
+
+| Stack | Default Port | Status |
+|-------|--------------|--------|
+| Node.js/NestJS | 3000 | ✅ Works |
+| .NET/ASP.NET Core | 8080 | ⚠️ Requires workaround |
+| Go | 8080 | ⚠️ Requires workaround |
+| Java/Spring Boot | 8080 | ⚠️ Requires workaround |
+| Python/FastAPI | 8000 | ⚠️ Requires workaround |
+
+### Diagnosis
+
+```bash
+# Check network policy port (will show 3000)
+kubectl get networkpolicy allow-ingress-controller -n {namespace} -o yaml | grep -A5 ports
+
+# Test internal connectivity (should work)
+kubectl run wget-test --rm -i --restart=Never --image=busybox -n {namespace} \
+  --overrides='{"spec":{"containers":[{"name":"wget-test","image":"busybox","command":["wget","-qO-","http://{app-service}:80/api/health"],"resources":{"limits":{"cpu":"50m","memory":"64Mi"},"requests":{"cpu":"10m","memory":"32Mi"}}}]}}'
+```
+
+### Resolution
+
+**Option 1: Configure your app to use port 3000** (Recommended)
+
+**.NET:**
+```csharp
+builder.WebHost.UseUrls("http://+:3000");
+// Or in Dockerfile: ENV ASPNETCORE_URLS=http://+:3000
+```
+
+**Go:**
+```go
+http.ListenAndServe(":3000", router)
+```
+
+**Python:**
+```python
+uvicorn.run(app, host="0.0.0.0", port=3000)
+```
+
+**Option 2: Patch the NetworkPolicy** (Admin required)
+
+```bash
+kubectl patch networkpolicy allow-ingress-controller -n {namespace} \
+  --type='json' -p='[{"op": "replace", "path": "/spec/ingress/0/ports/0/port", "value": 8080}]'
+```
+
+> :memo: **Platform Fix Required:** The `create-namespace` action should read `app.port` from `k8s-ee.yaml` and use it in the NetworkPolicy instead of hardcoding 3000.
+
+---
+
 ## :no_entry: Traffic Blocked by NetworkPolicy
 
 ### Symptoms
