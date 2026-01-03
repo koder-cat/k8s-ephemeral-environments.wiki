@@ -409,8 +409,11 @@ databases:
 
 | Variable | Description |
 |----------|-------------|
-| `MONGODB_URL` | Full connection string |
+| `MONGODB_URL` | Full connection string (uses /admin for auth) |
 | `MONGODB_URI` | Alias for MONGODB_URL |
+| `MONGODB_DATABASE` | Database name for application data (default: `app`) |
+
+> :bulb: **Tip:** The connection string uses `/admin` for authentication. Use `MONGODB_DATABASE` for your collections database.
 
 ---
 
