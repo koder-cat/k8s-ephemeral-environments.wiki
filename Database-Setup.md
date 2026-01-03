@@ -22,7 +22,7 @@ databases:
 
 Connection details are automatically injected as environment variables (e.g., `DATABASE_URL` for PostgreSQL).
 
-> :book: **Reference:** See [[Configuration Reference]] for all available options.
+> :book: **Reference:** See [[Configuration-Reference]] for all available options.
 
 ---
 
@@ -351,7 +351,7 @@ env:
 | **Drizzle ORM Migrations** | Production apps, evolving schemas | Yes | Yes |
 | **Bootstrap SQL** | Simple demos, static schemas | No | No |
 
-> :bulb: **Recommendation:** Use migrations for production-grade applications. See [[Database Migrations]] for full documentation.
+> :bulb: **Recommendation:** Use migrations for production-grade applications. See [[Database-Migrations]] for full documentation.
 
 ### Running Migrations (Recommended)
 
@@ -509,8 +509,15 @@ The database charts use Helm's `lookup` function to preserve credentials across 
 
 ## :link: Related Pages
 
-- [[Database Migrations]] - Schema versioning with Drizzle ORM
-- [[Database Seeding]] - Populate databases with test data
-- [[Service Development]] - Best practices for database-dependent services
-- [[Configuration Reference]] - Complete k8s-ee.yaml schema
+- [[Database-Migrations]] - Schema versioning with Drizzle ORM
+- [[Database-Seeding]] - Populate databases with test data
+- [[Service-Development]] - Best practices for database-dependent services
+- [[Configuration-Reference]] - Complete k8s-ee.yaml schema
 - [[Troubleshooting]] - Common issues and solutions
+
+### Demo Applications by Database
+
+- [[Platform Demo|Demo-App-Platform]] - PostgreSQL/MariaDB + MongoDB + Redis + MinIO
+- [[Node.js React Demo|Demo-App-Node-React]] - PostgreSQL with Drizzle ORM
+- [[Java Vue Demo|Demo-App-Java-Vue]] - MongoDB with Spring Data
+- [[.NET Angular Demo|Demo-App-Dotnet-Angular]] - PostgreSQL with Entity Framework Core

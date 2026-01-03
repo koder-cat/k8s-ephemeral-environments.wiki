@@ -191,3 +191,4 @@ Your org's package visibility setting may not be enabled. See [[Prerequisites#3-
 - [[Getting-Started]]
 - [[Prerequisites]]
 - [[Configuration-Reference]]
+- [[Demo-Applications]] - Working examples in Node.js, Java, and .NET

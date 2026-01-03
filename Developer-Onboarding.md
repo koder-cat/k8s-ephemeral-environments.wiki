@@ -314,6 +314,7 @@ To add PR preview environments to your own repository, see the [[Quick-Start]] g
 Now that you're set up, explore these resources:
 
 - [[Quick-Start]] - Add PR environments to your repo
+- [[Demo-Applications]] - Explore demo apps for different tech stacks
 - [[Service-Development]] - Best practices for database/storage services
 - [[Contributing]] - Contribution guidelines
 - [[Configuration-Reference]] - k8s-ee.yaml schema reference
@@ -328,3 +329,4 @@ Now that you're set up, explore these resources:
 - [[Quick-Start]] - Simplified onboarding guide
 - [[Configuration-Reference]] - Configuration schema reference
 - [[User-Guides]] - Operational guides
+- [[Demo-Applications]] - Demo apps for Node.js, Java, and .NET stacks
