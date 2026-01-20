@@ -11,6 +11,7 @@ Welcome to the troubleshooting section! This guide helps you quickly diagnose an
 | Pod crashes, image pull errors, OOM | [[Deployment-Failures]] |
 | MongoDB, PostgreSQL, Redis, MinIO, MariaDB | [[Database-Issues]] |
 | Traffic blocked, ingress not working | [[Network-Issues]] |
+| Grafana slow/timeouts after reboot | [[Grafana-Dashboards#grafana-timeout-errors-after-reboot]] |
 | kubectl commands reference | [[Useful-Commands]] |
 
 ---

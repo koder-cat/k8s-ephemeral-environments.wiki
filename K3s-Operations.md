@@ -286,19 +286,60 @@ sudo cp /etc/rancher/k3s/k3s.yaml /root/k3s-backup.yaml
 
 k3s is configured to start automatically. After reboot:
 
-| Step | Action |
-|------|--------|
-| 1 | Wait ~1 minute for services to start |
-| 2 | Verify cluster is healthy |
-| 3 | Check all pods recovered |
+| Step | What Happens |
+|------|--------------|
+| 1 | k3s starts automatically (~30 seconds) |
+| 2 | Core system pods start (kube-system) |
+| 3 | Operators start (CNPG, MongoDB, MinIO) |
+| 4 | Observability stack starts with dependency ordering |
+
+### Startup Timeline
+
+| Time After Boot | Expected State |
+|-----------------|----------------|
+| 30s | k3s service running, node Ready |
+| 1-2 min | kube-system pods running |
+| 2-3 min | Prometheus and Loki ready |
+| 3-4 min | Grafana ready (after init containers complete) |
+
+### Grafana Startup Dependencies
+
+Grafana is configured with init containers that wait for its datasources before starting:
+
+```
+wait-for-prometheus → wait-for-loki → grafana starts
+```
+
+This prevents timeout errors and "Failed getting data source" issues that can occur when Grafana starts before Prometheus or Loki are ready.
+
+### Verify Recovery
 
 ```bash
-# Verify cluster
+# Check node status
 kubectl get nodes
+
+# Check system pods
 kubectl get pods -n kube-system
 
-# All pods should recover automatically (may show restarts)
+# Check observability (Grafana should show Init:0/2 → Running)
+kubectl get pods -n observability
+
+# Watch Grafana startup with init containers
+kubectl get pods -n observability -l app.kubernetes.io/name=grafana -w
 ```
+
+### Monitor Grafana Init Containers
+
+```bash
+# Check init container progress
+kubectl logs -n observability -l app.kubernetes.io/name=grafana -c wait-for-prometheus
+kubectl logs -n observability -l app.kubernetes.io/name=grafana -c wait-for-loki
+```
+
+> **Note:** If Grafana shows `Init:1/2` for extended periods, check if Loki is healthy:
+> ```bash
+> kubectl get pods -n observability -l app.kubernetes.io/name=loki
+> ```
 
 ---
 

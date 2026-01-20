@@ -199,6 +199,46 @@ Any dashboard with Loki log panels must include this variable in the `templating
 
 ## Troubleshooting
 
+### Grafana Timeout Errors After Reboot
+
+**Symptoms:**
+- Grafana UI is slow or unresponsive after server reboot
+- Grafana logs show `Handler timeout` or `context deadline exceeded`
+- Error: `Failed getting data source" err="context canceled" uid=prometheus`
+- Dashboards show "No data" or fail to load
+
+**Root Cause:**
+After a server reboot, all services start simultaneously. If Grafana started before Prometheus or Loki were ready, it would experience timeout errors trying to connect to its datasources.
+
+**Current Solution:**
+Grafana is now configured with init containers that wait for dependencies:
+
+```
+wait-for-prometheus → wait-for-loki → grafana starts
+```
+
+**Monitoring Startup:**
+
+```bash
+# Check Grafana pod status (look for Init:0/2 or Init:1/2)
+kubectl get pods -n observability -l app.kubernetes.io/name=grafana
+
+# Check init container logs
+kubectl logs -n observability -l app.kubernetes.io/name=grafana -c wait-for-prometheus
+kubectl logs -n observability -l app.kubernetes.io/name=grafana -c wait-for-loki
+```
+
+**If Issues Persist:**
+
+| Symptom | Solution |
+|---------|----------|
+| Init container stuck on Prometheus | Check: `kubectl get pods -n observability -l app.kubernetes.io/name=prometheus` |
+| Init container stuck on Loki | Check: `kubectl get pods -n observability -l app.kubernetes.io/name=loki` |
+| Grafana in CrashLoopBackOff | Check logs: `kubectl logs -n observability -l app.kubernetes.io/name=grafana -c grafana` |
+| Persistent timeout after startup | Restart: `kubectl rollout restart deployment prometheus-grafana -n observability` |
+
+---
+
 ### Dashboard Changes Not Appearing
 
 | Step | Action |
