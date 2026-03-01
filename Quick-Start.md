@@ -91,6 +91,20 @@ with:
   chart-version: '1.1.0'                  # Pin chart version
 ```
 
+### Version Pinning
+
+For production stability, pin to a specific version instead of `@main`:
+
+```yaml
+# Pin to a release tag (when available)
+uses: koder-cat/k8s-ephemeral-environments/.github/workflows/pr-environment-reusable.yml@v1
+
+# Pin to a specific commit SHA (available now)
+uses: koder-cat/k8s-ephemeral-environments/.github/workflows/pr-environment-reusable.yml@79d3549
+```
+
+> **Note:** Pinning the workflow ref automatically pins the entire k8s-ee stack — the reusable workflow, all composite actions, and Helm chart defaults are all checked out at the same ref. No extra `with:` parameters are needed.
+
 ---
 
 ## :three: Step 3: Have a Dockerfile
