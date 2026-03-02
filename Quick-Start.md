@@ -86,7 +86,7 @@ jobs:
 
 > :memo: **Note:** The `secrets: inherit` line is required to pass the `GITHUB_TOKEN` for image building and PR comments.
 
-> :bulb: **On-demand mode:** To create environments only when needed (instead of for every PR), just add `trigger: on-demand` to your `k8s-ee.yaml` — no workflow changes needed. See [[On-Demand Environments]] for details.
+> :bulb: **On-demand mode:** This template already supports on-demand mode. To create environments only when needed (instead of for every PR), just add `trigger: on-demand` to your `k8s-ee.yaml`. See [[On-Demand Environments]] for details.
 
 ### Optional Workflow Inputs
 

@@ -18,9 +18,11 @@ By default, k8s-ephemeral-environments creates a preview environment **automatic
 
 ## Setup
 
-On-demand mode requires only a one-line change in your `k8s-ee.yaml` — no workflow file changes needed.
+On-demand mode requires `trigger: on-demand` in your `k8s-ee.yaml`. If your repository already uses the universal workflow template (from the [[Quick Start]] guide), no other changes are needed.
 
-### Configure `k8s-ee.yaml`
+> :warning: **Existing repos:** If your workflow file only has a `pull_request` trigger (without `issue_comment`), you need to update it to the universal template shown below. This is a one-time migration — once done, switching between automatic and on-demand is just a config change.
+
+### 1. Configure `k8s-ee.yaml`
 
 Set `trigger: on-demand` in your `k8s-ee.yaml`:
 
@@ -41,9 +43,9 @@ databases:
 
 See [[Configuration Reference]] for all available options.
 
-### Workflow File
+### 2. Verify Workflow File
 
-Use the same universal workflow template as automatic mode. If you followed the [[Quick Start]] guide, your workflow already handles on-demand mode — no changes needed:
+Use the same universal workflow template as automatic mode. If you followed the [[Quick Start]] guide, your workflow already handles on-demand mode. Verify your `.github/workflows/pr-environment.yml` matches this template:
 
 ```yaml
 name: PR Environment
