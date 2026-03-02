@@ -119,6 +119,12 @@ The complete flow from PR creation to environment destruction:
 12. **Preserve Expiry** - Hourly CronJob removes expired preserve labels
 13. **Orphan Cleanup** - 6-hour CronJob catches any missed namespaces
 
+### On-Demand Trigger Mode
+
+By default, environments are created automatically when a PR is opened. Alternatively, repositories can configure `trigger: on-demand` in their `k8s-ee.yaml` to require an explicit `/deploy-preview` comment before an environment is created. This is useful for high-traffic repositories where not every PR needs a preview environment.
+
+See [[On-Demand Environments]] for full details on configuration and usage.
+
 ### Preserve Environment Feature
 
 Developers can keep environments alive after PR close using the `/preserve` command:

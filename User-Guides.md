@@ -31,6 +31,7 @@ Welcome to the k8s-ephemeral-environments User Guides! These guides cover essent
 | Guide | Description |
 |-------|-------------|
 | [[Alternative CI Integration]] | Integrate repos using Jenkins, GitLab CI, or other CI systems |
+| [[On-Demand Environments]] | Configure on-demand trigger mode with `/deploy-preview` comments |
 
 ---
 

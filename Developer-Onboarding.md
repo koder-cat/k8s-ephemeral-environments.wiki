@@ -238,6 +238,7 @@ Route labels are normalized to prevent high cardinality:
    - CI creates namespace `k8s-ee-pr-{number}`
    - Preview URL: `k8s-ee-pr-{number}.k8s-ee.genesluna.dev`
    - Bot comments on PR with the URL
+   - **Note:** If the repo uses `trigger: on-demand`, comment `/deploy-preview` on the PR to create the environment. See [[On-Demand Environments]].
 
 6. **Verify in preview environment:**
    - Check the preview URL works
@@ -299,6 +300,15 @@ kubectl port-forward -n $NS svc/k8s-ee-pr-42-demo-app 3000:80
 | View PR | `gh pr view` |
 | Check CI status | `gh pr checks` |
 | Merge PR | `gh pr merge --squash` |
+
+### Trigger Modes
+
+| Mode | Behavior | Config |
+|------|----------|--------|
+| `automatic` (default) | Environment created on PR open | `trigger: automatic` or omit |
+| `on-demand` | Environment created via `/deploy-preview` comment | `trigger: on-demand` |
+
+See [[On-Demand Environments]] for details.
 
 ## Adding Your Own Repository
 
