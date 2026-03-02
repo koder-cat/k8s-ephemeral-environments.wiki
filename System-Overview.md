@@ -123,6 +123,8 @@ The complete flow from PR creation to environment destruction:
 
 By default, environments are created automatically when a PR is opened. Alternatively, repositories can configure `trigger: on-demand` in their `k8s-ee.yaml` to require an explicit `/deploy-preview` comment before an environment is created. This is useful for high-traffic repositories where not every PR needs a preview environment.
 
+Both modes use the same unified reusable workflow (`pr-environment-reusable.yml`). The workflow reads the `trigger` field from `k8s-ee.yaml` and routes events accordingly — no separate workflow file is needed for on-demand mode.
+
 See [[On-Demand Environments]] for full details on configuration and usage.
 
 ### Preserve Environment Feature

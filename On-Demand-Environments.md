@@ -18,9 +18,9 @@ By default, k8s-ephemeral-environments creates a preview environment **automatic
 
 ## Setup
 
-On-demand mode requires two things: a configuration change and a different workflow file.
+On-demand mode requires only a one-line change in your `k8s-ee.yaml` — no workflow file changes needed.
 
-### 1. Configure `k8s-ee.yaml`
+### Configure `k8s-ee.yaml`
 
 Set `trigger: on-demand` in your `k8s-ee.yaml`:
 
@@ -41,21 +41,21 @@ databases:
 
 See [[Configuration Reference]] for all available options.
 
-### 2. Add Workflow File
+### Workflow File
 
-Create `.github/workflows/pr-environment.yml`:
+Use the same universal workflow template as automatic mode. If you followed the [[Quick Start]] guide, your workflow already handles on-demand mode — no changes needed:
 
 ```yaml
-name: PR Environment (On-Demand)
+name: PR Environment
 
 on:
   issue_comment:
     types: [created]
   pull_request:
-    types: [synchronize, closed]
+    types: [opened, reopened, synchronize, closed]
 
 concurrency:
-  group: deploy-preview-${{ github.event.pull_request.number || github.event.issue.number }}
+  group: pr-env-${{ github.event.pull_request.number || github.event.issue.number }}
   cancel-in-progress: false
 
 permissions:
@@ -65,46 +65,31 @@ permissions:
   security-events: write
 
 jobs:
-  deploy-preview:
+  pr-environment:
     if: |
-      github.event_name == 'issue_comment' &&
-      github.event.issue.pull_request &&
-      (startsWith(github.event.comment.body, '/deploy-preview') ||
-       startsWith(github.event.comment.body, '/destroy-preview'))
-    uses: koder-cat/k8s-ephemeral-environments/.github/workflows/deploy-preview-reusable.yml@main
-    with:
-      comment-body: ${{ github.event.comment.body }}
-      comment-user: ${{ github.event.comment.user.login }}
-      issue-number: ${{ github.event.issue.number }}
-      repository: ${{ github.repository }}
-    secrets: inherit
-
-  auto-redeploy:
-    if: github.event_name == 'pull_request' && github.event.action == 'synchronize'
-    uses: koder-cat/k8s-ephemeral-environments/.github/workflows/deploy-preview-reusable.yml@main
-    with:
-      pr-number: ${{ github.event.pull_request.number }}
-      pr-action: synchronize
-      head-sha: ${{ github.event.pull_request.head.sha }}
-      head-ref: ${{ github.head_ref }}
-      repository: ${{ github.repository }}
-    secrets: inherit
-
-  cleanup:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'issue_comment' &&
+       github.event.issue.pull_request &&
+       (startsWith(github.event.comment.body, '/deploy-preview') ||
+        startsWith(github.event.comment.body, '/destroy-preview')))
     uses: koder-cat/k8s-ephemeral-environments/.github/workflows/pr-environment-reusable.yml@main
     with:
-      pr-number: ${{ github.event.pull_request.number }}
-      pr-action: closed
-      head-sha: ${{ github.event.pull_request.head.sha }}
-      head-ref: ${{ github.head_ref }}
+      pr-number: ${{ github.event.pull_request.number || 0 }}
+      pr-action: ${{ github.event.action || '' }}
+      head-sha: ${{ github.event.pull_request.head.sha || '' }}
+      head-ref: ${{ github.head_ref || '' }}
       repository: ${{ github.repository }}
+      comment-body: ${{ github.event.comment.body || '' }}
+      comment-id: ${{ github.event.comment.id || 0 }}
+      issue-number: ${{ github.event.issue.number || 0 }}
     secrets: inherit
 ```
 
-> :memo: **Note:** This workflow listens to `issue_comment` (for slash commands) and `pull_request` (for auto-redeploy and cleanup). The `secrets: inherit` line is required to pass the `GITHUB_TOKEN` for image building and PR comments.
+The reusable workflow reads the `trigger` field from your `k8s-ee.yaml` and routes events accordingly. In on-demand mode, PR open/reopen events are ignored, and environments are only created via `/deploy-preview`.
 
-> :warning: **Important:** Unlike the automatic mode workflow, this one does **not** include `opened` or `reopened` in the `pull_request` event types. Environments are only created via `/deploy-preview`.
+> :memo: **Note:** The `issue_comment` trigger causes workflow runs to appear in the Actions tab for all PR comments, but the `if:` filter ensures only `/deploy-preview` and `/destroy-preview` commands are actually processed.
+
+> :bulb: **Tip:** For comment-triggered deploys, `k8s-ee-ref` falls back to `main` because `github.base_ref` is not set for `issue_comment` events. This means comment-triggered deploys for external repos always use the `@main` version of actions and charts.
 
 ---
 
@@ -174,7 +159,7 @@ If you ran `/destroy-preview` before closing the PR, the cleanup job still runs 
 | Auto-redeploy on push | Always | Only after `/deploy-preview` |
 | Cleanup on PR close | Yes | Yes |
 | `/preserve` support | Yes | Yes |
-| Workflow event types | `pull_request` | `issue_comment` + `pull_request` |
+| Workflow file | Same universal template | Same universal template |
 
 ---
 

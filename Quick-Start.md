@@ -48,11 +48,13 @@ Create `.github/workflows/pr-environment.yml`:
 name: PR Environment
 
 on:
+  issue_comment:
+    types: [created]
   pull_request:
     types: [opened, reopened, synchronize, closed]
 
 concurrency:
-  group: pr-env-${{ github.event.pull_request.number }}
+  group: pr-env-${{ github.event.pull_request.number || github.event.issue.number }}
   cancel-in-progress: false
 
 permissions:
@@ -63,19 +65,28 @@ permissions:
 
 jobs:
   pr-environment:
+    if: |
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'issue_comment' &&
+       github.event.issue.pull_request &&
+       (startsWith(github.event.comment.body, '/deploy-preview') ||
+        startsWith(github.event.comment.body, '/destroy-preview')))
     uses: koder-cat/k8s-ephemeral-environments/.github/workflows/pr-environment-reusable.yml@main
     with:
-      pr-number: ${{ github.event.pull_request.number }}
-      pr-action: ${{ github.event.action }}
-      head-sha: ${{ github.event.pull_request.head.sha }}
-      head-ref: ${{ github.head_ref }}
+      pr-number: ${{ github.event.pull_request.number || 0 }}
+      pr-action: ${{ github.event.action || '' }}
+      head-sha: ${{ github.event.pull_request.head.sha || '' }}
+      head-ref: ${{ github.head_ref || '' }}
       repository: ${{ github.repository }}
+      comment-body: ${{ github.event.comment.body || '' }}
+      comment-id: ${{ github.event.comment.id || 0 }}
+      issue-number: ${{ github.event.issue.number || 0 }}
     secrets: inherit
 ```
 
 > :memo: **Note:** The `secrets: inherit` line is required to pass the `GITHUB_TOKEN` for image building and PR comments.
 
-> :bulb: **On-demand mode:** If you prefer to create environments only when needed (instead of for every PR), see [[On-Demand Environments]] for the alternative workflow that triggers via a `/deploy-preview` comment.
+> :bulb: **On-demand mode:** To create environments only when needed (instead of for every PR), just add `trigger: on-demand` to your `k8s-ee.yaml` — no workflow changes needed. See [[On-Demand Environments]] for details.
 
 ### Optional Workflow Inputs
 
@@ -83,16 +94,21 @@ Customize the workflow with additional parameters:
 
 ```yaml
 with:
-  pr-number: ${{ github.event.pull_request.number }}
-  pr-action: ${{ github.event.action }}
-  head-sha: ${{ github.event.pull_request.head.sha }}
-  head-ref: ${{ github.head_ref }}
+  # Required inputs (already in the template above)
+  pr-number: ${{ github.event.pull_request.number || 0 }}
+  pr-action: ${{ github.event.action || '' }}
+  head-sha: ${{ github.event.pull_request.head.sha || '' }}
+  head-ref: ${{ github.head_ref || '' }}
   repository: ${{ github.repository }}
+  comment-body: ${{ github.event.comment.body || '' }}
+  comment-id: ${{ github.event.comment.id || 0 }}
+  issue-number: ${{ github.event.issue.number || 0 }}
+  # Optional customization
   config-path: 'k8s-ee.yaml'              # Custom config location
   preview-domain: 'k8s-ee.genesluna.dev'  # Base domain for URLs
   chart-version: '1.1.0'                  # Pin chart version
   platforms: 'linux/amd64'               # Build platform (default: linux/arm64)
-  k8s-ee-repo: 'my-org/k8s-ee-fork'     # Use a fork of k8s-ee (default: koder-cat/k8s-ephemeral-environments)
+  k8s-ee-repo: 'my-org/k8s-ee-fork'     # Use a fork of k8s-ee
 ```
 
 | Input | Default | Description |

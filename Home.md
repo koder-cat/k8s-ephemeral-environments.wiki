@@ -42,6 +42,8 @@ Create `.github/workflows/pr-environment.yml`:
 name: PR Environment
 
 on:
+  issue_comment:
+    types: [created]
   pull_request:
     types: [opened, reopened, synchronize, closed]
 
@@ -53,13 +55,22 @@ permissions:
 
 jobs:
   pr-environment:
+    if: |
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'issue_comment' &&
+       github.event.issue.pull_request &&
+       (startsWith(github.event.comment.body, '/deploy-preview') ||
+        startsWith(github.event.comment.body, '/destroy-preview')))
     uses: koder-cat/k8s-ephemeral-environments/.github/workflows/pr-environment-reusable.yml@main
     with:
-      pr-number: ${{ github.event.pull_request.number }}
-      pr-action: ${{ github.event.action }}
-      head-sha: ${{ github.event.pull_request.head.sha }}
-      head-ref: ${{ github.head_ref }}
+      pr-number: ${{ github.event.pull_request.number || 0 }}
+      pr-action: ${{ github.event.action || '' }}
+      head-sha: ${{ github.event.pull_request.head.sha || '' }}
+      head-ref: ${{ github.head_ref || '' }}
       repository: ${{ github.repository }}
+      comment-body: ${{ github.event.comment.body || '' }}
+      comment-id: ${{ github.event.comment.id || 0 }}
+      issue-number: ${{ github.event.issue.number || 0 }}
     secrets: inherit
 ```
 
