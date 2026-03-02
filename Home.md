@@ -75,11 +75,13 @@ Ensure your app has a Dockerfile. The platform builds ARM64 images automatically
 
 ## How It Works
 
+By default, environments are created **automatically** for every PR. If you prefer to create environments only when needed, you can use **on-demand mode** where environments are triggered by a `/deploy-preview` comment. See [[On-Demand Environments]] for details.
+
 ```
 Developer opens PR
         |
         v
-GitHub Actions triggered
+GitHub Actions triggered (automatic or on-demand via /deploy-preview)
         |
         v
 New environment created (app + database)

@@ -75,6 +75,8 @@ jobs:
 
 > :memo: **Note:** The `secrets: inherit` line is required to pass the `GITHUB_TOKEN` for image building and PR comments.
 
+> :bulb: **On-demand mode:** If you prefer to create environments only when needed (instead of for every PR), see [[On-Demand Environments]] for the alternative workflow that triggers via a `/deploy-preview` comment.
+
 ### Optional Workflow Inputs
 
 Customize the workflow with additional parameters:
