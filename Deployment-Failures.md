@@ -70,7 +70,7 @@ kubectl exec -n k8s-ee-pr-{number} <app-pod> -- nslookup k8s-ee-pr-{number}-post
 
 ### Symptoms
 - Pod stuck in `ImagePullBackOff` or `ErrImagePull`
-- Events show `403 Forbidden` or `401 Unauthorized` from GHCR
+- Events show `403 Forbidden` or `401 Unauthorized` from GHCR or ECR
 - Image tag not found errors
 
 ### Diagnosis
@@ -85,12 +85,23 @@ kubectl get events -n k8s-ee-pr-{number} | grep -i "pull"
 
 ### Common Causes
 
+**GHCR (default):**
+
 | Cause | Error Message | Solution |
 |-------|---------------|----------|
 | Image doesn't exist | `manifest unknown` | Check GHCR for the tag |
 | Package is private | `403 Forbidden` | Make package public |
 | Wrong tag | `not found` | Verify commit SHA matches |
 | Registry unreachable | `timeout` | Check network connectivity |
+
+**ECR (`registry-type: ecr`):**
+
+| Cause | Error Message | Solution |
+|-------|---------------|----------|
+| Missing credentials | `no basic auth credentials` | Check `ECR_AWS_ACCESS_KEY_ID`/`ECR_AWS_SECRET_ACCESS_KEY` org secrets |
+| Expired token | `401 Unauthorized` | ECR tokens expire after 12h; re-run the workflow |
+| Wrong region | `RepositoryNotFoundException` | Verify `ecr-region` matches the ECR repository region |
+| Missing IAM permissions | `AccessDeniedException` | Ensure IAM user has `ecr:GetAuthorizationToken`, `ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer` |
 
 ### Resolution
 
@@ -106,18 +117,36 @@ gh api /orgs/{org}/packages/container/{repo}%2F{image} --jq '.visibility'
 gh api /orgs/{org}/packages/container/{repo}%2F{image}/versions --jq '.[].metadata.container.tags[]'
 ```
 
-**If package is private:**
+**GHCR — If package is private:**
 
 1. Go to `https://github.com/organizations/{org}/settings/packages`
 2. Enable "Allow members to change container package visibility to public"
 3. Re-run the workflow to make the package public
 
-**Manual fix (if org setting was enabled after first build):**
+**GHCR — Manual fix (if org setting was enabled after first build):**
 
 1. Go to `https://github.com/orgs/{org}/packages/container/package/{repo}%2F{image}`
 2. Click "Package settings" -> "Change package visibility" -> "Public"
 
 > :bulb: **Tip:** The platform automatically sets packages to public after pushing. If you see this error, the org setting may not be enabled.
+
+**ECR — Troubleshooting:**
+
+```bash
+# Verify credentials work
+aws sts get-caller-identity
+
+# Check if repository exists
+aws ecr describe-repositories --repository-names {image-name} --region {region}
+
+# Verify image exists
+aws ecr list-images --repository-name {image-name} --region {region}
+
+# Check pull secret in namespace
+kubectl get secret ecr-pull-secret -n {namespace} -o yaml
+```
+
+> :bulb: **Note:** ECR repositories are auto-created on first push. If using ECR, ensure `registry-type: ecr` and `ecr-region` are set in your workflow, and `ECR_AWS_ACCESS_KEY_ID`/`ECR_AWS_SECRET_ACCESS_KEY` org secrets are configured.
 
 ---
 

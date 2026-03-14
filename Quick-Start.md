@@ -18,6 +18,8 @@ If you're running your own k8s-ee cluster (not the upstream koder-cat instance),
 
 Set them at **Settings → Secrets and variables → Actions → Variables → New repository variable**.
 
+For ECR registry support (private repos), additional configuration is passed as workflow inputs — see [ECR Registry Setup](https://github.com/koder-cat/k8s-ephemeral-environments/blob/main/docs/guides/onboarding-new-repo.md#ecr-registry-setup-private-repos).
+
 ---
 
 ## :one: Step 1: Create Configuration File
@@ -124,6 +126,8 @@ with:
   platforms: 'linux/amd64'               # Build platform (default: linux/arm64)
   architecture: 'amd64'                  # Tool download architecture (default: arm64)
   k8s-ee-repo: 'my-org/k8s-ee-fork'     # Use a fork of k8s-ee
+  registry-type: 'ecr'                  # Use ECR instead of GHCR (default: 'ghcr')
+  ecr-region: 'us-east-2'              # AWS region for ECR (required when registry-type is ecr)
 ```
 
 | Input | Default | Description |
@@ -131,8 +135,10 @@ with:
 | `platforms` | `linux/arm64` | Target architecture for the Docker build. Change to `linux/amd64` if your cluster runs x86_64 nodes. |
 | `architecture` | `arm64` | Target architecture for tool downloads (kubectl, Helm, Trivy). Must match `platforms`. |
 | `k8s-ee-repo` | `koder-cat/k8s-ephemeral-environments` | Repository that provides the reusable actions and Helm charts. Override when running a fork of k8s-ee. |
+| `registry-type` | `ghcr` | Container registry: `ghcr` (GitHub Container Registry) or `ecr` (AWS ECR). |
+| `ecr-region` | _(none)_ | AWS region for ECR (required when `registry-type` is `ecr`). |
 
-> **Private images:** The deploy step automatically creates an `imagePullSecrets` entry so Kubernetes can pull from GHCR. No manual secret configuration is required.
+> **Private images:** The deploy step automatically creates an `imagePullSecrets` entry so Kubernetes can pull from the configured registry (GHCR or ECR). No manual secret configuration is required beyond org-level secrets.
 
 ### Version Pinning
 
@@ -232,9 +238,17 @@ Your PR environment is now available:
 - Check base image supports the target architecture
 - Ensure all dependencies are included
 
-### Image pull failed (403 Forbidden)
+### Image pull failed (403 Forbidden) — GHCR
 
 Your org's package visibility setting may not be enabled. See [[Prerequisites#3-organization-package-settings]].
+
+### Image pull failed — ECR
+
+If using `registry-type: ecr` and image pulls fail:
+
+1. Check org secrets: Ensure `ECR_AWS_ACCESS_KEY_ID` and `ECR_AWS_SECRET_ACCESS_KEY` are set as org secrets
+2. Check IAM permissions: The IAM user needs `ecr:GetAuthorizationToken`, `ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer`, `ecr:BatchCheckLayerAvailability`, `ecr:CreateRepository`, `ecr:PutImage`, `ecr:InitiateLayerUpload`, `ecr:UploadLayerPart`, `ecr:CompleteLayerUpload`, `ecr:PutLifecyclePolicy`
+3. Check region: Ensure `ecr-region` in the workflow matches the region where the ECR repository should exist
 
 ### PR comment not appearing
 

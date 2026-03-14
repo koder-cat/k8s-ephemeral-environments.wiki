@@ -80,7 +80,8 @@ Most issues can be resolved with these steps:
 | Pod won't start | Check `kubectl logs` and `kubectl describe pod` |
 | Quota exceeded | Close and reopen PR (auto-calculates correct quota) |
 | Database not connecting | Check init container logs first |
-| Image pull error | Verify GHCR package is public |
+| Image pull error (GHCR) | Verify GHCR package is public |
+| Image pull error (ECR) | Check org secrets and IAM permissions |
 
 ### One-Liner Health Check
 
