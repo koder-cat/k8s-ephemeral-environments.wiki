@@ -261,7 +261,7 @@ ssh ubuntu@168.138.151.63 "kubectl logs -n observability -l app.kubernetes.io/na
 
 **Cause:** Race condition - Grafana starts before sidecar writes datasource files
 
-**Current Prevention:** The datasource sidecar has been DISABLED. All datasources are now configured via `additionalDataSources` in the Helm values.
+**Current Prevention:** The datasource sidecar runs as an **init container** (`initDatasources: true`) with `watchMethod: LIST`, so it writes datasource files and exits before Grafana starts. The `skipReload: true` setting avoids 401 errors since basic auth is disabled (GitHub OAuth only). Prometheus and Alertmanager are auto-provisioned by the chart; Loki is added via `additionalDataSources`.
 
 **If it still occurs:**
 
