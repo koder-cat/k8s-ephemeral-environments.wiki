@@ -6,6 +6,20 @@ Add ephemeral PR environments to your repository in **3 simple steps**.
 
 ---
 
+## :wrench: Fork / Multi-Cluster Setup
+
+If you're running your own k8s-ee cluster (not the upstream koder-cat instance), set these 3 **repository variables** on the fork — no file changes needed:
+
+| Variable | Default (koder-cat) | Description |
+|----------|---------------------|-------------|
+| `ARCHITECTURE` | `arm64` | Target architecture for tool/image builds (`arm64` or `amd64`) |
+| `DOMAIN` | `k8s-ee.genesluna.dev` | Base domain for preview URLs |
+| `ORG_NAME` | `koder-cat` | GitHub organization name |
+
+Set them at **Settings → Secrets and variables → Actions → Variables → New repository variable**.
+
+---
+
 ## :one: Step 1: Create Configuration File
 
 Create a `k8s-ee.yaml` file in your repository root:
@@ -108,12 +122,14 @@ with:
   preview-domain: 'k8s-ee.genesluna.dev'  # Base domain for URLs
   chart-version: '1.1.0'                  # Pin chart version
   platforms: 'linux/amd64'               # Build platform (default: linux/arm64)
+  architecture: 'amd64'                  # Tool download architecture (default: arm64)
   k8s-ee-repo: 'my-org/k8s-ee-fork'     # Use a fork of k8s-ee
 ```
 
 | Input | Default | Description |
 |-------|---------|-------------|
 | `platforms` | `linux/arm64` | Target architecture for the Docker build. Change to `linux/amd64` if your cluster runs x86_64 nodes. |
+| `architecture` | `arm64` | Target architecture for tool downloads (kubectl, Helm, Trivy). Must match `platforms`. |
 | `k8s-ee-repo` | `koder-cat/k8s-ephemeral-environments` | Repository that provides the reusable actions and Helm charts. Override when running a fork of k8s-ee. |
 
 > **Private images:** The deploy step automatically creates an `imagePullSecrets` entry so Kubernetes can pull from GHCR. No manual secret configuration is required.
@@ -142,7 +158,7 @@ Ensure your repository has a `Dockerfile` at the root (or configure a custom pat
 
 | Requirement | Description |
 |-------------|-------------|
-| **ARM64 Support** | Base images must support `linux/arm64` architecture |
+| **Architecture Support** | Base images must support the cluster architecture (default: `linux/arm64`, configurable via `ARCHITECTURE` variable) |
 | **Health Endpoint** | Your app must respond with HTTP 200 at the configured `healthPath` |
 | **Port Configuration** | Configure your app's port in `k8s-ee.yaml` (default: 3000) |
 
@@ -168,7 +184,7 @@ CMD ["node", "server.js"]
 
 That's it! Now when you open a Pull Request:
 
-1. :package: Your application is built as an ARM64 container image
+1. :package: Your application is built as a container image for the target architecture
 2. :cloud: A new Kubernetes namespace is created: `{projectId}-pr-{number}`
 3. :rocket: Your app and databases are deployed
 4. :link: A preview URL is posted as a PR comment
@@ -185,8 +201,8 @@ Your PR environment is now available:
 
 | Resource | URL |
 |----------|-----|
-| Application | https://myapp-pr-42.k8s-ee.genesluna.dev |
-| Grafana Logs | https://grafana.k8s-ee.genesluna.dev/... |
+| Application | https://myapp-pr-42.{DOMAIN} |
+| Grafana Logs | https://grafana.{DOMAIN}/... |
 ```
 
 ---
@@ -213,7 +229,7 @@ Your PR environment is now available:
 ### Image build failed
 
 - Verify Dockerfile works locally: `docker build .`
-- Check base image supports ARM64
+- Check base image supports the target architecture
 - Ensure all dependencies are included
 
 ### Image pull failed (403 Forbidden)

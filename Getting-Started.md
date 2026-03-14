@@ -10,7 +10,7 @@ When you integrate with this platform, every Pull Request in your repository wil
 
 | Feature | Description |
 |---------|-------------|
-| **Preview URL** | Unique URL like `myapp-pr-42.k8s-ee.genesluna.dev` |
+| **Preview URL** | Unique URL like `myapp-pr-42.{DOMAIN}` (domain configurable via `DOMAIN` variable) |
 | **Isolated Environment** | Your app + databases in a dedicated Kubernetes namespace |
 | **Automatic Lifecycle** | Created on PR open, destroyed on PR close |
 | **PR Comments** | Bot posts the preview URL directly in your PR |
