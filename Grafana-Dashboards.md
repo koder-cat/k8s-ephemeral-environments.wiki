@@ -281,6 +281,28 @@ ssh ubuntu@168.138.151.63 "kubectl get pods -n observability -l app.kubernetes.i
 
 ---
 
+### Datasource Provisioning Error After Enabling Sidecar on Existing Cluster
+
+**Symptoms:**
+- Pod in CrashLoopBackOff after enabling `initDatasources: true` on a cluster that previously had manually-created datasources
+
+**Cause:** The SQLite database (on the Grafana PVC) contains datasources with different UIDs than the provisioned ones. The provisioning system fails to reconcile them.
+
+**Fix:**
+
+| Step | Action |
+|------|--------|
+| 1 | Rollback: `kubectl rollout undo deployment prometheus-grafana -n observability` |
+| 2 | Scale down: `kubectl scale deployment prometheus-grafana -n observability --replicas=0` |
+| 3 | Delete PVC: `kubectl delete pvc prometheus-grafana -n observability` |
+| 4 | Re-upgrade: `helm upgrade prometheus prometheus-community/kube-prometheus-stack -n observability -f values.yaml` |
+
+The new pod will start with a fresh DB and the init container will provision datasources correctly.
+
+> **Note:** This is a one-time migration step. Deleting the PVC also removes any manually-created dashboards or org settings. Dashboards provisioned via ConfigMaps are not affected.
+
+---
+
 ### ConfigMap Not Updating
 
 ```bash
