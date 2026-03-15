@@ -256,7 +256,7 @@ All container images are scanned with Trivy before deployment:
 - :white_check_mark: Scans run after Docker build in CI/CD
 - :white_check_mark: Reports CRITICAL and HIGH severity vulnerabilities
 - :white_check_mark: Ignores unfixed vulnerabilities (no available patches)
-- :white_check_mark: Results uploaded to GitHub Security tab (SARIF format)
+- :white_check_mark: Results uploaded to GitHub Security tab (SARIF format, public repos only)
 - :memo: Findings are informational (don't block PR deployments)
 
 ### SBOM Generation
