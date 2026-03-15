@@ -331,6 +331,44 @@ If empty, no PR environments exist. Create a PR to generate one.
 
 ---
 
+### PR Developer Insights — Required App Metrics
+
+The "PR Developer Insights" dashboard has panels that require **app-side metrics instrumentation**. If your app has `metrics.enabled: true` but doesn't expose the expected metrics, panels will show "No data", "DOWN", or "NO".
+
+#### Panel-to-Metric Mapping
+
+| Dashboard Panel | PromQL Metric | Requires App Instrumentation? |
+|----------------|---------------|-------------------------------|
+| App Status | `up` | No — auto-provided when `/metrics` responds |
+| Request Rate | `http_requests_total` | **Yes** — Counter with `method`, `route`, `status_code` |
+| Error Rate | `http_requests_total{status_code=~"5.."}` | **Yes** — same counter |
+| P95 Latency | `http_request_duration_seconds_bucket` | **Yes** — Histogram |
+| 5xx by Endpoint | `http_requests_total{status_code=~"5.."}` by `route` | **Yes** — same counter |
+| P95 by Endpoint | `http_request_duration_seconds_bucket` by `route` | **Yes** — same histogram |
+| Requests by Status | `http_requests_total` by `status_code` | **Yes** — same counter |
+| Slowest Endpoints | `http_request_duration_seconds_bucket` by `route` | **Yes** — same histogram |
+| DB Connected | `db_pool_connections_total` | **Yes** — Gauge |
+| Connection Pool | `db_pool_connections_total`, `_idle`, `_waiting` | **Yes** — 3 Gauges |
+| Query Duration | `db_query_duration_seconds_bucket` by `operation` | **Yes** — Histogram |
+| Failed Queries | `db_query_duration_seconds_count{success="false"}` | **Yes** — same histogram |
+| Pods Running | `kube_pod_status_phase` | No — auto-provided by kube-state-metrics |
+| Error Logs | Loki query | No — auto-provided by Promtail |
+
+#### Troubleshooting: Dashboard Shows DOWN/NO
+
+If the dashboard shows **App Status = DOWN** or **DB Connected = NO**:
+
+1. Your app likely doesn't expose a `/metrics` endpoint or doesn't expose the expected metrics
+2. Check if Prometheus can scrape your app:
+   ```bash
+   kubectl exec prometheus-prometheus-prometheus-0 -n observability -c prometheus -- \
+     wget -qO- 'http://localhost:9090/api/v1/query?query=up{namespace="YOUR-NAMESPACE"}'
+   ```
+3. If `up` returns `0` or empty, the `/metrics` endpoint is unreachable
+4. See the [Metrics Instrumentation Guide](https://github.com/koder-cat/k8s-ephemeral-environments/blob/main/docs/guides/k8s-ee-config-reference.md#metrics-instrumentation-guide) for required metric names and example code
+
+---
+
 ### No Data in Panels
 
 | Check | Action |
