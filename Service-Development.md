@@ -494,6 +494,39 @@ Even with proper init containers, you still need application-level retry because
 
 ---
 
+## :globe_with_meridians: CORS Configuration
+
+When your app serves both API and frontend (or the frontend makes cross-origin requests), configure CORS to accept the preview domain.
+
+The platform injects `PREVIEW_URL` as an environment variable (e.g., `https://myapp-pr-42.k8s-ee.genesluna.dev`). Add it to your CORS allowlist:
+
+```typescript
+// Express.js
+const allowedOrigins = [
+  'http://localhost:3000',
+  'http://localhost:5173',
+  'https://myapp-staging.example.com',
+  process.env.PREVIEW_URL,  // k8s-ee preview domain
+].filter(Boolean);
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('CORS not allowed'));
+    }
+  },
+  credentials: true,
+}));
+```
+
+Using `filter(Boolean)` ensures `PREVIEW_URL` is safely ignored when not set (e.g., in local development).
+
+See [[Configuration-Reference#platform-injected-environment-variables]] for all auto-injected variables.
+
+---
+
 ## :memo: Summary
 
 | # | Best Practice |
@@ -504,6 +537,7 @@ Even with proper init containers, you still need application-level retry because
 | 4 | **Let critical failures crash** the app (Kubernetes will restart) |
 | 5 | **Use native client tools** in init containers |
 | 6 | **Test failure scenarios** locally before deploying |
+| 7 | **Add `PREVIEW_URL` to CORS allowlist** for full-stack apps |
 
 ---
 

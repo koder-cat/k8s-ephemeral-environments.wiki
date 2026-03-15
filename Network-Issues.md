@@ -242,6 +242,8 @@ kubectl get secret wildcard-tls -n kube-system -o yaml
 
 ## :heartpulse: Health Check Failures
 
+> :bulb: **Health endpoint requirement:** Your app must return **HTTP 200** at the configured `healthPath`. Any response body is accepted — there is no requirement for a specific JSON format like `{"status": "ok"}`.
+
 ### Startup Probe Fails
 
 **Symptoms:**

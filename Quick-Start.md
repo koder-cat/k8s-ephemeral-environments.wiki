@@ -165,8 +165,10 @@ Ensure your repository has a `Dockerfile` at the root (or configure a custom pat
 | Requirement | Description |
 |-------------|-------------|
 | **Architecture Support** | Base images must support the cluster architecture (default: `linux/arm64`, configurable via `ARCHITECTURE` variable) |
-| **Health Endpoint** | Your app must respond with HTTP 200 at the configured `healthPath` |
+| **Health Endpoint** | Your app must respond with HTTP 200 at the configured `healthPath` (any response body accepted) |
 | **Port Configuration** | Configure your app's port in `k8s-ee.yaml` (default: 3000) |
+| **CORS** | If your app has a CORS allowlist, add `process.env.PREVIEW_URL` to it (see [[Configuration-Reference#platform-injected-environment-variables]]) |
+| **File Permissions** | If your app creates directories at runtime, pre-create them in the Dockerfile before switching to a non-root user |
 
 > :bulb: **Port Configuration:** The platform supports any port (1-65535). Configure `app.port` in your `k8s-ee.yaml` to match your application's listening port (default: 3000). Common ports: Node.js (3000), .NET/Go/Java (8080), Python (8000).
 

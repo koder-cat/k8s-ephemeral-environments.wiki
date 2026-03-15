@@ -31,11 +31,12 @@ kubectl describe pod -n k8s-ee-pr-{number} <pod-name>
 
 | Cause | Log Pattern | Solution |
 |-------|-------------|----------|
-| Missing env var | `undefined` errors, `Cannot read property` | Check ConfigMap/Secret mounts |
+| Missing env var | `undefined` errors, `Cannot read property`, security errors | Check ConfigMap — see [Missing Environment Variables](#missing-user-defined-environment-variables) below |
 | Database connection | `ECONNREFUSED`, `connection refused` | Wait for DB, check service name |
 | OOM killed | Exit code 137, `OOMKilled` in status | Increase memory limits |
 | Port conflict | `EADDRINUSE`, `address already in use` | Check port configuration |
-| Missing file | `ENOENT`, `no such file` | Check volume mounts |
+| Missing file/dir | `ENOENT`, `no such file or directory, mkdir` | Pre-create directories in Dockerfile before `USER node` |
+| CORS blocked | `CORS not allowed`, `Access-Control-Allow-Origin` | Add `process.env.PREVIEW_URL` to CORS allowlist |
 | Syntax error | Stack trace on startup | Fix application code |
 
 ### Resolution by Cause
@@ -62,6 +63,69 @@ kubectl get svc -n k8s-ee-pr-{number} | grep postgresql
 
 # Test DNS resolution from app pod
 kubectl exec -n k8s-ee-pr-{number} <app-pod> -- nslookup k8s-ee-pr-{number}-postgresql-rw
+```
+
+### Missing User-Defined Environment Variables
+
+**Symptoms:**
+- Pod crashes with errors about missing config (e.g., `JWT_SECRET must be set`, `undefined`)
+- Application starts but behaves unexpectedly (wrong `NODE_ENV`, missing API keys)
+- ConfigMap only contains platform variables (`PORT`, `PR_NUMBER`, `COMMIT_SHA`) but not your custom env vars
+
+**Diagnosis:**
+```bash
+# Check what env vars are in the ConfigMap
+kubectl get configmap {namespace}-app-config -n {namespace} -o yaml
+
+# Check what env vars the pod actually sees
+kubectl exec -n {namespace} <pod-name> -- env | sort
+```
+
+If your `k8s-ee.yaml` `env:` values are missing from the ConfigMap, verify:
+
+1. **Values are strings:** All env values must be strings. Wrap booleans and numbers in quotes:
+   ```yaml
+   env:
+     AUTH_BYPASS_LDAP: "true"    # Correct (string)
+     PORT_NUMBER: "8080"         # Correct (string)
+   ```
+2. **Indentation is correct:** `env:` must be at the root level of `k8s-ee.yaml`, not nested under `app:` or `databases:`
+3. **Platform version:** Ensure the k8s-ephemeral-environments ref includes the env injection fix (commit `8872a1e` or later)
+
+> :bulb: Database connection variables (`DATABASE_URL`, `PGHOST`, `MINIO_ENDPOINT`, etc.) are injected separately by database charts and do not need to be in the `env:` section.
+
+### CORS Errors on Preview URL
+
+**Symptoms:**
+- Frontend loads but API calls fail
+- Browser console shows `CORS policy` errors
+- App logs show "CORS not allowed" or similar messages
+
+**Root Cause:** The preview URL (`https://{projectId}-pr-{N}.{domain}`) is a new origin not present in your application's CORS allowlist.
+
+**Resolution:** Add the platform-injected `PREVIEW_URL` environment variable to your CORS allowed origins:
+
+```javascript
+const allowedOrigins = [
+  'http://localhost:3000',
+  'http://localhost:5173',
+  process.env.PREVIEW_URL,  // k8s-ee preview domain
+].filter(Boolean);
+```
+
+### File System Permission Errors
+
+**Symptoms:**
+- Pod crashes with `ENOENT: no such file or directory, mkdir 'some-dir/'`
+- `EACCES: permission denied` errors at startup
+
+**Root Cause:** The app runs as a non-root user (`node`, UID 1000) and cannot create directories at runtime.
+
+**Resolution:** Pre-create required directories in your Dockerfile before switching to the non-root user:
+
+```dockerfile
+RUN mkdir -p /app/upload && chown node:node /app/upload
+USER node
 ```
 
 ---

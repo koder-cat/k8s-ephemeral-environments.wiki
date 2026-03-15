@@ -297,7 +297,7 @@ resources:
 
 ### env
 
-Environment variables as key-value pairs.
+User-defined environment variables injected into the application pod as key-value pairs. These are stored in a Kubernetes ConfigMap (`{namespace}-app-config`) and mounted via `envFrom`.
 
 | Property | Value |
 |----------|-------|
@@ -307,10 +307,24 @@ Environment variables as key-value pairs.
 
 ```yaml
 env:
-  NODE_ENV: production
+  NODE_ENV: staging
   LOG_LEVEL: info
-  API_URL: https://api.example.com
+  JWT_SECRET: "ephemeral-preview-secret-not-for-production"
 ```
+
+**How it works:** The `env` values flow through the deployment pipeline:
+
+1. `validate-config` parses `k8s-ee.yaml` and outputs them as `env-json`
+2. The reusable workflow passes `env-json` to the `deploy-app` action
+3. `deploy-app` passes them to Helm via `--set-json env=...`
+4. The Helm chart injects them into the app ConfigMap alongside platform variables (PORT, PR_NUMBER, etc.)
+
+**Verification:**
+```bash
+kubectl get configmap {namespace}-app-config -n {namespace} -o yaml
+```
+
+> :bulb: **Note:** Database connection variables (`DATABASE_URL`, `PGHOST`, `MINIO_ENDPOINT`, etc.) are injected separately by database charts and do not need to be listed in `env`. Variables like `MINIO_BUCKET` that are configured via `databases.minio.bucket` are also injected automatically.
 
 ---
 
@@ -766,6 +780,31 @@ These values are automatically computed and available in the deployment:
 | `_computed.namespace` | `{projectId}-pr-{prNumber}` | `myapp-pr-42` |
 | `_computed.previewUrl` | `https://{namespace}.{domain}` | `https://myapp-pr-42.k8s-ee.genesluna.dev` |
 | `_computed.prNumber` | From workflow input | `42` |
+
+---
+
+## :electric_plug: Platform-Injected Environment Variables
+
+In addition to user-defined `env` values, the platform automatically injects these environment variables into every app pod:
+
+| Variable | Source | Example |
+|----------|--------|---------|
+| `PORT` | `app.port` config | `3000` |
+| `PR_NUMBER` | Workflow input | `42` |
+| `COMMIT_SHA` | Git HEAD SHA | `a1b2c3d4...` |
+| `BRANCH_NAME` | PR head branch | `feat-my-feature` |
+| `APP_VERSION` | Image tag | `pr-42` |
+| `PREVIEW_URL` | Computed preview URL | `https://myapp-pr-42.k8s-ee.genesluna.dev` |
+
+Database charts inject additional variables when databases are enabled (e.g., `DATABASE_URL`, `PGHOST`, `MINIO_ENDPOINT`).
+
+> :warning: **CORS tip:** If your application has a CORS allowlist, add `process.env.PREVIEW_URL` to it so the frontend served from the preview domain can make API calls. Example (Express.js):
+> ```javascript
+> const allowedOrigins = [
+>   'http://localhost:3000',
+>   process.env.PREVIEW_URL,  // k8s-ee preview domain
+> ].filter(Boolean);
+> ```
 
 ---
 
