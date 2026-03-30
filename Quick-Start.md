@@ -143,7 +143,7 @@ with:
 
 > **Private images:** The deploy step automatically creates an `imagePullSecrets` entry so Kubernetes can pull from the configured registry (GHCR or ECR). No manual secret configuration is required — authentication uses OIDC role assumption.
 
-> **ECR note:** When using `registry-type: ecr`, your caller workflow must include `id-token: write` in its `permissions:` block for OIDC authentication to work. See the [ECR Registry Setup](https://github.com/koder-cat/k8s-ephemeral-environments/blob/main/docs/guides/onboarding-new-repo.md#ecr-registry-setup-private-repos) guide for a complete example.
+> **ECR note:** When using `registry-type: ecr`, your caller workflow **must**: (1) include `id-token: write` in its `permissions:` block, and (2) pass `ecr-role-to-assume: ${{ vars.ECR_ROLE_TO_ASSUME || '' }}` in the `with:` block. The `ECR_ROLE_TO_ASSUME` repository variable must be set with the IAM role ARN. See the [ECR Registry Setup](https://github.com/koder-cat/k8s-ephemeral-environments/blob/main/docs/guides/onboarding-new-repo.md#ecr-registry-setup-private-repos) guide for a complete example and migration steps.
 
 ### Version Pinning
 
