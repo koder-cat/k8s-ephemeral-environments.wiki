@@ -162,10 +162,10 @@ kubectl get events -n k8s-ee-pr-{number} | grep -i "pull"
 
 | Cause | Error Message | Solution |
 |-------|---------------|----------|
-| Missing credentials | `no basic auth credentials` | Check `ECR_AWS_ACCESS_KEY_ID`/`ECR_AWS_SECRET_ACCESS_KEY` org secrets |
+| Missing credentials | `no basic auth credentials` | Check `ECR_ROLE_TO_ASSUME` repository variable and IAM role trust policy |
 | Expired token | `401 Unauthorized` | ECR tokens expire after 12h; re-run the workflow |
 | Wrong region | `RepositoryNotFoundException` | Verify `ecr-region` matches the ECR repository region |
-| Missing IAM permissions | `AccessDeniedException` | Ensure IAM user has `ecr:GetAuthorizationToken`, `ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer` |
+| Missing IAM permissions | `AccessDeniedException` | Ensure IAM role has `ecr:GetAuthorizationToken`, `ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer` |
 
 ### Resolution
 
@@ -210,7 +210,7 @@ aws ecr list-images --repository-name {image-name} --region {region}
 kubectl get secret ecr-pull-secret -n {namespace} -o yaml
 ```
 
-> :bulb: **Note:** ECR repositories are auto-created on first push. If using ECR, ensure `registry-type: ecr` and `ecr-region` are set in your workflow, and `ECR_AWS_ACCESS_KEY_ID`/`ECR_AWS_SECRET_ACCESS_KEY` org secrets are configured.
+> :bulb: **Note:** ECR repositories are auto-created on first push. If using ECR, ensure `registry-type: ecr`, `ecr-region`, and `ecr-role-to-assume` are set in your workflow, and the `ECR_ROLE_TO_ASSUME` repository variable contains the correct IAM role ARN.
 
 ---
 

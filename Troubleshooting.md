@@ -81,7 +81,7 @@ Most issues can be resolved with these steps:
 | Quota exceeded | Close and reopen PR (auto-calculates correct quota) |
 | Database not connecting | Check init container logs first |
 | Image pull error (GHCR) | Verify GHCR package is public |
-| Image pull error (ECR) | Check org secrets and IAM permissions |
+| Image pull error (ECR) | Check OIDC role configuration and IAM permissions |
 | Missing env vars | Check ConfigMap: `kubectl get cm {ns}-app-config -n {ns} -o yaml` |
 | CORS errors | Add `process.env.PREVIEW_URL` to your app's CORS allowlist |
 | `mkdir` permission denied | Pre-create directories in Dockerfile before `USER node` |

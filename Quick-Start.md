@@ -128,6 +128,7 @@ with:
   k8s-ee-repo: 'my-org/k8s-ee-fork'     # Use a fork of k8s-ee
   registry-type: 'ecr'                  # Use ECR instead of GHCR (default: 'ghcr')
   ecr-region: 'us-east-2'              # AWS region for ECR (required when registry-type is ecr)
+  ecr-role-to-assume: 'arn:aws:iam::123456789012:role/github-actions-ecr'  # IAM role for OIDC (required for ECR)
 ```
 
 | Input | Default | Description |
@@ -137,8 +138,11 @@ with:
 | `k8s-ee-repo` | `koder-cat/k8s-ephemeral-environments` | Repository that provides the reusable actions and Helm charts. Override when running a fork of k8s-ee. |
 | `registry-type` | `ghcr` | Container registry: `ghcr` (GitHub Container Registry) or `ecr` (AWS ECR). |
 | `ecr-region` | _(none)_ | AWS region for ECR (required when `registry-type` is `ecr`). |
+| `ecr-role-to-assume` | _(none)_ | AWS IAM role ARN for OIDC authentication (required when `registry-type` is `ecr`). |
 
-> **Private images:** The deploy step automatically creates an `imagePullSecrets` entry so Kubernetes can pull from the configured registry (GHCR or ECR). No manual secret configuration is required beyond org-level secrets.
+> **Private images:** The deploy step automatically creates an `imagePullSecrets` entry so Kubernetes can pull from the configured registry (GHCR or ECR). No manual secret configuration is required — authentication uses OIDC role assumption.
+
+> **ECR note:** When using `registry-type: ecr`, your caller workflow must include `id-token: write` in its `permissions:` block for OIDC authentication to work. See the [ECR Registry Setup](https://github.com/koder-cat/k8s-ephemeral-environments/blob/main/docs/guides/onboarding-new-repo.md#ecr-registry-setup-private-repos) guide for a complete example.
 
 ### Version Pinning
 
@@ -248,8 +252,8 @@ Your org's package visibility setting may not be enabled. See [[Prerequisites#3-
 
 If using `registry-type: ecr` and image pulls fail:
 
-1. Check org secrets: Ensure `ECR_AWS_ACCESS_KEY_ID` and `ECR_AWS_SECRET_ACCESS_KEY` are set as org secrets
-2. Check IAM permissions: The IAM user needs `ecr:GetAuthorizationToken`, `ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer`, `ecr:BatchCheckLayerAvailability`, `ecr:CreateRepository`, `ecr:PutImage`, `ecr:InitiateLayerUpload`, `ecr:UploadLayerPart`, `ecr:CompleteLayerUpload`, `ecr:PutLifecyclePolicy`
+1. Check OIDC role: Ensure `ECR_ROLE_TO_ASSUME` repository variable is set with the correct IAM role ARN
+2. Check IAM permissions: The IAM role needs `ecr:GetAuthorizationToken`, `ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer`, `ecr:BatchCheckLayerAvailability`, `ecr:CreateRepository`, `ecr:PutImage`, `ecr:InitiateLayerUpload`, `ecr:UploadLayerPart`, `ecr:CompleteLayerUpload`, `ecr:PutLifecyclePolicy`
 3. Check region: Ensure `ecr-region` in the workflow matches the region where the ECR repository should exist
 
 ### PR comment not appearing
