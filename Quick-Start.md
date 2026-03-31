@@ -254,7 +254,7 @@ Your org's package visibility setting may not be enabled. See [[Prerequisites#3-
 If using `registry-type: ecr` and image pulls fail:
 
 1. Check OIDC role: Ensure `ECR_ROLE_TO_ASSUME` repository variable is set with the correct IAM role ARN
-2. Check IAM permissions: The IAM role needs `ecr:GetAuthorizationToken`, `ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer`, `ecr:BatchCheckLayerAvailability`, `ecr:CreateRepository`, `ecr:PutImage`, `ecr:InitiateLayerUpload`, `ecr:UploadLayerPart`, `ecr:CompleteLayerUpload`, `ecr:PutLifecyclePolicy`
+2. Check IAM permissions: The IAM role needs `ecr:GetAuthorizationToken`, `ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer`, `ecr:BatchCheckLayerAvailability`, `ecr:CreateRepository`, `ecr:PutImage`, `ecr:InitiateLayerUpload`, `ecr:UploadLayerPart`, `ecr:CompleteLayerUpload`, `ecr:PutLifecyclePolicy`, `ecr:BatchDeleteImage`
 3. Check region: Ensure `ecr-region` in the workflow matches the region where the ECR repository should exist
 
 ### PR comment not appearing

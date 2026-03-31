@@ -155,7 +155,7 @@ kubectl get events -n k8s-ee-pr-{number} | grep -i "pull"
 |-------|---------------|----------|
 | Image doesn't exist | `manifest unknown` | Check GHCR for the tag |
 | Package is private | `403 Forbidden` | Make package public |
-| Wrong tag | `not found` | Verify commit SHA matches |
+| Wrong tag | `not found` | Verify PR tag matches (`pr-N` format) |
 | Registry unreachable | `timeout` | Check network connectivity |
 
 **ECR (`registry-type: ecr`):**
@@ -211,6 +211,8 @@ kubectl get secret ecr-pull-secret -n {namespace} -o yaml
 ```
 
 > :bulb: **Note:** ECR repositories are auto-created on first push. If using ECR, ensure `registry-type: ecr`, `ecr-region`, and `ecr-role-to-assume` are set in your workflow, and the `ECR_ROLE_TO_ASSUME` repository variable contains the correct IAM role ARN.
+
+> :bulb: **Note:** ECR image tags (`pr-N`) are automatically deleted when the PR environment is destroyed. If you see `ImagePullBackOff` on a restarted pod after the PR was closed and reopened, the image may have been cleaned up — push a new commit to trigger a fresh build.
 
 ---
 
