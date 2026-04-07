@@ -54,7 +54,7 @@ kubectl logs -n arc-runners -l app.kubernetes.io/component=runner -f
 | Step | Action |
 |------|--------|
 | 1 | Go to https://github.com/organizations/koder-cat/settings/actions/runners |
-| 2 | Look for `arc-runner-set` in the list |
+| 2 | Look for `arc-runner-set-k8s-ee` in the list |
 | 3 | Status should show "Idle" or "Active" |
 
 ### Force Runner Restart
@@ -81,7 +81,7 @@ kubectl rollout restart deployment -n arc-systems -l app.kubernetes.io/name=gha-
 | 2 | Apply the update with Helm |
 
 ```bash
-helm upgrade arc-runner-set \
+helm upgrade arc-runner-set-k8s-ee \
   --namespace arc-runners \
   oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set \
   --version 0.10.1 \
@@ -92,7 +92,7 @@ helm upgrade arc-runner-set \
 
 ```bash
 # Increase max runners temporarily
-helm upgrade arc-runner-set \
+helm upgrade arc-runner-set-k8s-ee \
   --namespace arc-runners \
   oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set \
   --version 0.10.1 \
@@ -143,7 +143,7 @@ kubectl logs -n arc-systems -l app.kubernetes.io/name=gha-runner-scale-set-contr
 | Check | Action |
 |-------|--------|
 | Runners registered | Verify in GitHub UI |
-| Label match | Ensure `runs-on: arc-runner-set` matches scale set name |
+| Label match | Ensure `runs-on: arc-runner-set-k8s-ee` matches scale set name |
 | Pod scheduling | Check for scheduling issues |
 
 ```bash
@@ -167,7 +167,7 @@ kubectl describe pods -n arc-runners
 kubectl get pods -n arc-systems
 
 # Check for errors
-kubectl logs -n arc-systems -l app.kubernetes.io/name=arc-runner-set --tail=50
+kubectl logs -n arc-systems -l app.kubernetes.io/name=arc-runner-set-k8s-ee --tail=50
 ```
 
 Look for:
@@ -200,13 +200,13 @@ gh api /orgs/koder-cat/actions/runners --jq '.runners[] | {name, status}'
 
 ```bash
 # Uninstall
-helm uninstall arc-runner-set -n arc-runners
+helm uninstall arc-runner-set-k8s-ee -n arc-runners
 
 # Wait for cleanup
 sleep 10
 
 # Reinstall with fresh registration
-helm install arc-runner-set \
+helm install arc-runner-set-k8s-ee \
   --namespace arc-runners \
   oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set \
   --version 0.10.1 \
@@ -347,7 +347,7 @@ helm upgrade arc \
   --version NEW_VERSION
 
 # Update runner scale set
-helm upgrade arc-runner-set \
+helm upgrade arc-runner-set-k8s-ee \
   --namespace arc-runners \
   oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set \
   --version NEW_VERSION \
@@ -394,7 +394,7 @@ If ARC is completely broken:
 
 ```bash
 # Remove everything
-helm uninstall arc-runner-set -n arc-runners
+helm uninstall arc-runner-set-k8s-ee -n arc-runners
 helm uninstall arc -n arc-systems
 kubectl delete namespace arc-runners
 kubectl delete namespace arc-systems
